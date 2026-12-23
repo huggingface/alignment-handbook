@@ -13,14 +13,24 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import unittest
+from pathlib import Path
 
 import pytest
 
-from alignment import ScriptArguments, get_dataset
+from alignment import DPOConfig, ScriptArguments, get_dataset
+from trl import ModelConfig, TrlParser
 
 
 class GetDatasetTest(unittest.TestCase):
     """Test the new get_dataset() method with dataset_mixture API"""
+
+    def test_zephyr_qlora_dpo_splits(self):
+        recipe = Path(__file__).resolve().parents[1] / "recipes/zephyr-7b-beta/dpo/config_qlora.yaml"
+        parser = TrlParser((ScriptArguments, DPOConfig, ModelConfig))
+        args, _, _ = parser.parse_args_and_config(["--config", str(recipe), "--use_cpu", "true"])
+        self.assertEqual(args.dataset_name, "HuggingFaceH4/ultrafeedback_binarized")
+        self.assertEqual(args.dataset_train_split, "train_prefs")
+        self.assertEqual(args.dataset_test_split, "test_prefs")
 
     def test_loading_dataset_mixture(self):
         dataset_mixture = {
